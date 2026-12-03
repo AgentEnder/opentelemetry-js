@@ -1,0 +1,47 @@
+# yaml-language-server: $schema=https://cloud.nx.app/nx-cloud/static/schemas/workflow.schema.json
+# Built from what your GitHub Actions CI runs (.github/workflows/unit-test.yml, .github/workflows/bundler-tests.yml, .github/workflows/lint.yml, .github/workflows/peer-api.yml).
+# Review the steps before merging.
+triggers:
+  pull-requests:
+    event: PR
+    branches: ['main']
+  pushes:
+    event: PUSH
+    branches: ['main']
+
+workflows:
+  main:
+    runs-on: linux-large-js
+    # Tasks run on this one machine, which fits most workspaces.
+    # For a large workspace, uncomment workers to add 3 more machines like this one.
+    # They start with every run: large runs can finish sooner, and runs usually use more credits.
+    # https://nx.dev/docs/reference/nx-cloud/ci-config#jobsjobworkers
+    # workers: 3
+    # Not carried over from GitHub Actions: actions (codecov/codecov-action).
+    env:
+      NODE_VERSION: '26.3.0'
+    steps:
+      # From .github/workflows/unit-test.yml (job node-tests); .github/workflows/unit-test.yml (job browser-tests); .github/workflows/unit-test.yml (job webworker-tests)
+      - name: 'Run compile, test, test:browser, test:webworker'
+        script: |
+          npx nx run-many -t compile test test:browser test:webworker
+      # From .github/workflows/unit-test.yml (job verify-pack)
+      - name: 'Run verify-pack'
+        script: |
+          npm run verify-pack
+      # From .github/workflows/unit-test.yml (job scripts-tests)
+      - name: 'Run test:scripts'
+        script: |
+          npm run test:scripts
+      # From .github/workflows/bundler-tests.yml (job bundler-tests); .github/workflows/lint.yml (job lint)
+      - name: 'Run test:bundle, lint'
+        script: |
+          npx nx run-many -t test:bundle lint
+      # From .github/workflows/lint.yml (job lint)
+      - name: 'Run lint:examples'
+        script: |
+          npm run lint:examples
+      # From .github/workflows/peer-api.yml (job peer-api-check)
+      - name: 'Run peer-api-check'
+        script: |
+          npx nx run-many -t peer-api-check
