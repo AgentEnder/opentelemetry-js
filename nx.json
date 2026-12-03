@@ -57,5 +57,7 @@
         "{projectRoot}/src/version.ts"
       ]
     }
-  }
+  },
+  "nxCloudId": "6b10cb3d716a2c23cb103a4a",
+  "nxCloudUrl": "https://staging.nx.app"
 }
